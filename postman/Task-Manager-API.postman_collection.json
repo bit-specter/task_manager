@@ -1,0 +1,349 @@
+{
+  "info": {
+    "_postman_id": "3bf8c352-f7d3-4ebc-a9d3-96ce2df45d1b",
+    "name": "Task Manager API",
+    "description": "Collection untuk testing semua endpoint Task Manager API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET - All Tasks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        },
+        "description": "Ambil semua task"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Standard response format exists', function () {",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('meta');",
+              "  pm.expect(json).to.have.property('data');",
+              "});",
+              "",
+              "pm.test('Status payload is valid', function () {",
+              "  pm.expect(json.status.code).to.eql(200);",
+              "  pm.expect(json.status.name).to.eql('OK');",
+              "});",
+              "",
+              "pm.test('Data is array', function () {",
+              "  pm.expect(json.data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST - Create Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Belajar Express untuk UTS\",\n  \"description\": \"Mengerjakan endpoint CRUD Task Manager\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        },
+        "description": "Tambah task baru"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Standard response format exists', function () {",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('meta');",
+              "  pm.expect(json).to.have.property('data');",
+              "});",
+              "",
+              "pm.test('Task created successfully', function () {",
+              "  pm.expect(json.status.code).to.eql(201);",
+              "  pm.expect(json.status.name).to.eql('CREATED');",
+              "  pm.expect(json.data).to.be.an('object');",
+              "  pm.expect(json.data).to.have.property('id');",
+              "});",
+              "",
+              "if (json.data && json.data.id) {",
+              "  pm.collectionVariables.set('taskId', String(json.data.id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET - Task By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "{{taskId}}"
+          ]
+        },
+        "description": "Ambil 1 task berdasarkan ID"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Task payload is valid', function () {",
+              "  pm.expect(json.status.code).to.eql(200);",
+              "  pm.expect(json.status.name).to.eql('OK');",
+              "  pm.expect(json.data).to.be.an('object');",
+              "  pm.expect(String(json.data.id)).to.eql(pm.collectionVariables.get('taskId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT - Update Task",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Belajar Express untuk UTS (Updated)\",\n  \"description\": \"Update task dari Postman\",\n  \"is_completed\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "{{taskId}}"
+          ]
+        },
+        "description": "Update task berdasarkan ID"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Task updated', function () {",
+              "  pm.expect(json.status.code).to.eql(200);",
+              "  pm.expect(json.data).to.be.an('object');",
+              "  pm.expect(json.data.title).to.include('Updated');",
+              "  pm.expect(json.data.is_completed).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE - Task",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "{{taskId}}"
+          ]
+        },
+        "description": "Hapus task berdasarkan ID"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Delete success response', function () {",
+              "  pm.expect(json.status.code).to.eql(200);",
+              "  pm.expect(json.status.name).to.eql('OK');",
+              "  pm.expect(json.data).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST - Validation Error (empty title)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"   \",\n  \"description\": \"Should fail\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        },
+        "description": "Validasi title kosong/spasi harus 400"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Error format is standard', function () {",
+              "  pm.expect(json.status.code).to.eql(400);",
+              "  pm.expect(json.status.name).to.eql('BAD_REQUEST');",
+              "  pm.expect(json).to.have.property('meta');",
+              "  pm.expect(json.data).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET - Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "999999"
+          ]
+        },
+        "description": "Pastikan ID yang tidak ada mengembalikan 404"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Error format is standard', function () {",
+              "  pm.expect(json.status.code).to.eql(404);",
+              "  pm.expect(json.status.name).to.eql('NOT_FOUND');",
+              "  pm.expect(json).to.have.property('meta');",
+              "  pm.expect(json.data).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "taskId",
+      "value": "1"
+    }
+  ]
+}
